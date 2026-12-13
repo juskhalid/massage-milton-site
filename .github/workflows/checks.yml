@@ -1,4 +1,13 @@
 name: deterministic-checks
-on: {push: {branches: [main]}, schedule: [{cron: '17 12 * * *'}], workflow_dispatch: {}}
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch: {}
 jobs:
-  facts: {runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v4}, {run: python3 scripts/check.py}]}
+  facts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check.py
