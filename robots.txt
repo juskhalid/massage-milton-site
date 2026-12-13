@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://juskhalid.github.io/massage-milton-site/sitemap.xml
