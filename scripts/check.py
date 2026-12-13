@@ -29,7 +29,7 @@ check('internal links', not missing, str(missing))
 # eBay listings present on product pages + live (network fail-soft: warn only)
 listings = {'product-shower-caddy.html':'198864780626','product-resistance-bands.html':'198864781031',
             'product-trunk-organizer.html':'198865488586'}
-prices={'product-shower-caddy.html':'C$48.99','product-resistance-bands.html':'C$57.52','product-trunk-organizer.html':'C$41.99'}
+prices={'product-shower-caddy.html':'C$34.99','product-resistance-bands.html':'C$39.19','product-trunk-organizer.html':'C$30.79'}
 for f, item in listings.items():
     check('listing id '+f, item in (root/f).read_text())
     check('price '+f, prices[f] in (root/f).read_text(), prices[f])
