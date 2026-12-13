@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book with Adan — Massage Milton</title>
+<meta name="description" content="In-home relaxation massage for women in Milton and nearby areas. No deposit — pay at your session.">
+<style>
+:root{--green:#063f31;--green2:#0a5c46;--gold:#c9a227;--cream:#fffaf0;--ink:#17352c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,var(--green),var(--green2));color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:28px 18px 48px}
+.hero{color:#fff;text-align:center;padding:18px 8px 22px}.hero h1{font-size:2.1rem;margin:.2em 0}.hero p{opacity:.92;line-height:1.5}
+.badge{display:inline-block;border:1px solid var(--gold);color:#ffe9a8;border-radius:999px;padding:5px 14px;font-size:.85rem;letter-spacing:.04em}
+.card{background:var(--cream);border-radius:20px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}.prices div{background:#fff;border:1px solid #eadfc2;border-radius:12px;padding:10px 12px;font-size:.95rem}
+label{display:block;font-weight:600;margin:14px 0 6px}input,select,textarea{width:100%;padding:13px;border:1.5px solid #cfd8d2;border-radius:12px;font:inherit;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.row,.prices{grid-template-columns:1fr}}
+button{width:100%;margin-top:20px;padding:16px;border:0;border-radius:14px;background:var(--green2);color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}.wa{display:block;text-align:center;margin-top:12px;padding:15px;border-radius:14px;background:#25d366;color:#06351f;font-weight:700;text-decoration:none}
+.note{font-size:.9rem;color:#4a5d55;line-height:1.5}.ok{display:none;text-align:center;padding:10px}.ok h2{color:var(--green)}
+.phone{text-align:center;color:#fff;margin-top:20px}.phone a{color:#ffe9a8;font-weight:700}
+.hp{display:none}
+</style></head><body><main>
+<section class="hero"><span class="badge">MASSAGE MILTON</span><h1>Book with Adan</h1>
+<p>In-home relaxation massage for women — Milton, Mississauga, Oakville, Burlington, Georgetown, Acton, Brampton, Etobicoke &amp; Hamilton.<br><strong>No deposit — pay at your session.</strong></p></section>
+<section class="card">
+<div class="prices">
+<div>Relaxation 30 min — <strong>$30</strong></div><div>Relaxation 45 min — <strong>$40</strong></div>
+<div>Relaxation 60 min — <strong>$60</strong></div><div>Relaxation 90 min — <strong>$80</strong></div>
+<div>Deep-Pressure 60 min — <strong>$65</strong></div><div>Aromatherapy 60 min — <strong>$65</strong></div>
+</div>
+<form id="f">
+<label>Your name *<input name="name" required autocomplete="name"></label>
+<label>Phone *<input name="phone" required type="tel" autocomplete="tel"></label>
+<label>Email<input name="email" type="email" autocomplete="email"></label>
+<label>Service *<select name="service" required>
+<option value="">Choose a service</option>
+<option>Relaxation 30 min — $30</option><option>Relaxation 45 min — $40</option>
+<option>Relaxation 60 min — $60</option><option>Relaxation 90 min — $80</option>
+<option>Deep-Pressure 60 min — $65</option><option>Aromatherapy 60 min — $65</option></select></label>
+<div class="row"><div><label>Preferred date *<input name="date" type="date" required></label></div>
+<div><label>Preferred time *<input name="time" type="time" required></label></div></div>
+<label>Your town / area *<select name="area" required><option value="">Choose your area</option>
+<option>Milton</option><option>Mississauga</option><option>Oakville</option><option>Burlington</option>
+<option>Georgetown</option><option>Acton</option><option>Brampton</option><option>Etobicoke</option>
+<option>Hamilton</option><option>Other</option></select></label>
+<label>Home address (for the visit)<input name="address" autocomplete="street-address"></label>
+<label>Notes for Adan<textarea name="notes" rows="3" placeholder="Anything that helps Adan tailor your session — comfort, pressure, preferences"></textarea></label>
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+<button id="btn" type="submit">Send my booking request</button>
+<p class="note" id="msg">We reply to confirm your time. Prefer to talk first? Call or WhatsApp <a href="tel:+16476284019">647-628-4019</a>.</p>
+</form>
+<div class="ok" id="ok"><h2>Request sent 🌿</h2><p>Thank you — Adan will confirm your session shortly.</p>
+<p>Want to confirm instantly? Message us on WhatsApp:</p>
+<a class="wa" id="walink" href="https://wa.me/16476284019" target="_blank" rel="noopener">Tap to confirm on WhatsApp</a>
+<p class="note">Or call <a href="tel:+16476284019">647-628-4019</a></p></div>
+</section>
+<p class="phone">Massage Milton · <a href="tel:+16476284019">647-628-4019</a> · Women only · Relaxation &amp; wellness</p>
+</main>
+<script>
+const WEB3FORMS_ACCESS_KEY="d34ad667-a6fd-4af4-b523-9f7e90d54785";
+document.getElementById('f').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=document.getElementById('btn'),msg=document.getElementById('msg');
+ const d=Object.fromEntries(new FormData(e.target).entries());
+ btn.disabled=true;btn.textContent='Sending…';
+ const payload={access_key:WEB3FORMS_ACCESS_KEY,from_name:'Massage Milton booking page',
+  subject:'Massage booking request — '+d.name,
+  name:d.name,phone:d.phone,email:d.email||'',service:d.service,date:d.date,time:d.time,
+  area:d.area,address:d.address||'',notes:d.notes||'',botcheck:!!d.botcheck,
+  message:['BOOKING REQUEST','Name: '+d.name,'Phone: '+d.phone,'Email: '+(d.email||'-'),
+   'Service: '+d.service,'Date: '+d.date,'Time: '+d.time,'Area: '+d.area,
+   'Address: '+(d.address||'-'),'Notes: '+(d.notes||'-')].join('\n')};
+ if(d.email)payload.replyto=d.email;
+ try{
+  const r=await fetch('https://api.web3forms.com/submit',{method:'POST',
+   headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
+  const j=await r.json();
+  if(!j.success)throw new Error(j.message||'send failed');
+  document.getElementById('walink').href='https://wa.me/16476284019?text='+encodeURIComponent(
+   'Hi Adan, I just sent a booking request: '+d.service+' on '+d.date+' at '+d.time+' in '+d.area+'. — '+d.name);
+  e.target.style.display='none';document.getElementById('ok').style.display='block';
+ }catch(err){btn.disabled=false;btn.textContent='Send my booking request';
+  msg.textContent='Sending did not go through — please call or WhatsApp 647-628-4019 and we will book you directly.';}
+});
+</script></body></html>

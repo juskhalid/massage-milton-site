@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contact — Massage Milton / Heavenly Finds Co</title>
+<style>body{font-family:system-ui;margin:0;background:#f7f5ef;color:#12352a}main{max-width:640px;margin:auto;padding:32px 20px}input,textarea,select{width:100%;padding:12px;margin:8px 0 16px;border:1px solid #ccc;border-radius:10px}button{background:#0b4f3a;color:#fff;padding:14px 24px;border:0;border-radius:999px;font-weight:700}</style></head>
+<body><main><h1>Send a message</h1>
+<form id="f"><label>Which business?<select name="business"><option>Massage Milton</option><option>Heavenly Finds Co</option></select></label>
+<label>Name<input name="name" required></label><label>Phone or email<input name="contact" required></label>
+<label>Message<textarea name="message" rows="5" required></textarea></label>
+<input type="checkbox" name="botcheck" style="display:none">
+<button>Send</button><p id="s"></p></form>
+<script>
+const KEY="d34ad667-a6fd-4af4-b523-9f7e90d54785";
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('s');s.textContent='Sending…';
+const d=Object.fromEntries(new FormData(e.target));d.access_key=KEY;d.subject='Website message — '+d.business+' — '+d.name;
+try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json();
+s.textContent=j.success?'Sent — thank you! We will reply soon.':'Could not send — please call/text 647-628-4019.';}catch(_){s.textContent='Could not send — please call/text 647-628-4019.';}});
+</script></main></body></html>
