@@ -67,6 +67,9 @@ document.getElementById('f').addEventListener('submit',async e=>{
    'Service: '+d.service,'Date: '+d.date,'Time: '+d.time,'Area: '+d.area,
    'Address: '+(d.address||'-'),'Notes: '+(d.notes||'-')].join('\n')};
  if(d.email)payload.replyto=d.email;
+ const SERVICE_IDS={'Relaxation 30 min — $30':1,'Relaxation 45 min — $40':2,'Relaxation 60 min — $60':3,'Relaxation 90 min — $80':4,'Deep-Pressure 60 min — $65':5,'Aromatherapy 60 min — $65':6};
+ // Parallel Muse intake POST (system record; text/plain = CORS simple request, fire-and-forget, never blocks email)
+ try{fetch('https://muse.ai/spaces/v2/booking-intake-adan-s-massage/actions',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'submitbookingrequest',args:{name:d.name,phone:d.phone,email:d.email||'',service_id:SERVICE_IDS[d.service]||3,date:d.date,time:d.time,area:d.area,address:d.address||'',notes:d.notes||''}})}).catch(()=>{});}catch(_){}
  try{
   const r=await fetch('https://api.web3forms.com/submit',{method:'POST',
    headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
