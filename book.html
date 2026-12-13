@@ -68,16 +68,22 @@ document.getElementById('f').addEventListener('submit',async e=>{
    'Address: '+(d.address||'-'),'Notes: '+(d.notes||'-')].join('\n')};
  if(d.email)payload.replyto=d.email;
  const SERVICE_IDS={'Relaxation 30 min — $30':1,'Relaxation 45 min — $40':2,'Relaxation 60 min — $60':3,'Relaxation 90 min — $80':4,'Deep-Pressure 60 min — $65':5,'Aromatherapy 60 min — $65':6};
- // Parallel Muse intake POST (system record) + Web3Forms email: BOTH awaited with retry.
- // Success shown only if at least one leg lands; intake failure is never silent-swallowed.
- const intakeBody=JSON.stringify({action:'submitbookingrequest',args:{name:d.name,phone:d.phone,email:d.email||'',service_id:SERVICE_IDS[d.service]||3,date:d.date,time:d.time,area:d.area,address:d.address||'',notes:d.notes||''}});
- async function postIntake(){for(let i=0;i<3;i++){try{await fetch('https://muse.ai/spaces/v2/booking-intake-adan-s-massage/actions',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:intakeBody});return true;}catch(_){await new Promise(r=>setTimeout(r,800*(i+1)));}}return false;}
+ // Web3Forms email is the verified delivery leg: success is shown ONLY
+ // when Web3Forms confirms {success:true}. The Muse intake POST is
+ // best-effort only and NEVER counts toward success: the intake space
+ // is not shared, so an anonymous POST is refused at the gateway, and
+ // mode:'no-cors' makes that refusal invisible (opaque response, fetch
+ // resolves) — counting it showed "Request sent" for bookings that
+ // never landed (2026-12-13 13:04 TEST). The booking email is ingested
+ // into intake by the email-scan leg; if the intake space is ever
+ // shared publicly this POST starts landing too, deduped server-side.
+ const intakeBody=JSON.stringify({action:'submitbookingrequest',actionCallId:'book-'+Date.now()+'-'+Math.random().toString(36).slice(2),args:{name:d.name,phone:d.phone,email:d.email||'',service_id:SERVICE_IDS[d.service]||3,date:d.date,time:d.time,area:d.area,address:d.address||'',notes:d.notes||''}});
+ async function postIntake(){try{await fetch('https://muse.ai/spaces/v2/booking-intake-adan-s-massage/actions',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:intakeBody});}catch(_){}return false;}
  async function postEmail(){const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});const j=await r.json();if(!j.success)throw new Error(j.message||'send failed');return true;}
  try{
-  const [intakeOk,emailRes]=await Promise.allSettled([postIntake(),postEmail()]);
+  const [,emailRes]=await Promise.allSettled([postIntake(),postEmail()]);
   const emailOk=emailRes.status==='fulfilled'&&emailRes.value===true;
-  const sysOk=intakeOk.status==='fulfilled'&&intakeOk.value===true;
-  if(!emailOk&&!sysOk)throw new Error('both legs failed');
+  if(!emailOk)throw new Error('email leg failed');
   document.getElementById('walink').href='https://wa.me/16476284019?text='+encodeURIComponent(
    'Hi Adan, I just sent a booking request: '+d.service+' on '+d.date+' at '+d.time+' in '+d.area+'. — '+d.name);
   e.target.style.display='none';document.getElementById('ok').style.display='block';
