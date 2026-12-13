@@ -54,12 +54,12 @@ button:disabled{opacity:.6}.wa{display:block;text-align:center;margin-top:12px;p
 <p class="phone">Massage Milton · <a href="tel:+16476284019">647-628-4019</a> · Women only · Relaxation &amp; wellness</p>
 </main>
 <script>
-const WEB3FORMS_ACCESS_KEY="d34ad667-a6fd-4af4-b523-9f7e90d54785";
+const WEB3FORMS_ACCESS_KEYS=["d34ad667-a6fd-4af4-b523-9f7e90d54785","94236500-2c7e-40b6-83b9-d0aeb9f2df15"]; // leg1 Gmail, leg2 diana-junaid@muse.ai
 document.getElementById('f').addEventListener('submit',async e=>{
  e.preventDefault();const btn=document.getElementById('btn'),msg=document.getElementById('msg');
  const d=Object.fromEntries(new FormData(e.target).entries());
  btn.disabled=true;btn.textContent='Sending…';
- const payload={access_key:WEB3FORMS_ACCESS_KEY,from_name:'Massage Milton booking page',
+ const payload={from_name:'Massage Milton booking page',
   subject:'Massage booking request — '+d.name,
   name:d.name,phone:d.phone,email:d.email||'',service:d.service,date:d.date,time:d.time,
   area:d.area,address:d.address||'',notes:d.notes||'',botcheck:!!d.botcheck,
@@ -79,7 +79,8 @@ document.getElementById('f').addEventListener('submit',async e=>{
  // shared publicly this POST starts landing too, deduped server-side.
  const intakeBody=JSON.stringify({action:'submitbookingrequest',actionCallId:'book-'+Date.now()+'-'+Math.random().toString(36).slice(2),args:{name:d.name,phone:d.phone,email:d.email||'',service_id:SERVICE_IDS[d.service]||3,date:d.date,time:d.time,area:d.area,address:d.address||'',notes:d.notes||''}});
  async function postIntake(){try{await fetch('https://muse.ai/spaces/v2/booking-intake-adan-s-massage/actions',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:intakeBody});}catch(_){}return false;}
- async function postEmail(){const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});const j=await r.json();if(!j.success)throw new Error(j.message||'send failed');return true;}
+ async function postEmailKey(k){const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...payload,access_key:k})});const j=await r.json();if(!j.success)throw new Error(j.message||'send failed');return true;}
+ async function postEmail(){const keys=WEB3FORMS_ACCESS_KEYS.filter(Boolean);const rs=await Promise.allSettled(keys.map(postEmailKey));if(!rs.some(r=>r.status==='fulfilled'))throw new Error('all email legs failed');return true;}
  try{
   const [,emailRes]=await Promise.allSettled([postIntake(),postEmail()]);
   const emailOk=emailRes.status==='fulfilled'&&emailRes.value===true;
