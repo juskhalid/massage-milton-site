@@ -1,11 +1,51 @@
-import pathlib,sys
-root=pathlib.Path(__file__).parent.parent
-idx=(root/'index.html').read_text()
-must=['647-628-4019','$30','$40','$60','$80','$65','Milton','Mississauga','Oakville','Burlington','Georgetown','Acton','Brampton','Etobicoke','Hamilton','women','cash or e-Transfer after your session']
-missing=[m for m in must if m not in idx]
-bad=[w for w in ['RMT','physiotherapist','$45'] if w in idx]
-for f in ['index.html','book.html','faq.html','heavenly.html','contact.html']:
-    assert 'cash or e-Transfer after your session' in (root/f).read_text() or f in ('heavenly.html','contact.html'), f+' payment wording'
-    assert (root/f).exists(), f
-print('FAIL missing',missing,'bad',bad) if missing or bad else print('PASS paired-surface facts: phone/prices/areas/women-only, no RMT/$45')
-sys.exit(1 if missing or bad else 0)
+#!/usr/bin/env python3
+"""Deterministic zero-credit checks, run daily by GitHub Actions.
+Facts + internal links + eBay liveness + prayer API. Agent wakes only on failure."""
+import pathlib, sys, re, json, urllib.request
+root = pathlib.Path(__file__).parent.parent
+fails = []
+def check(name, ok, detail=""):
+    print(("PASS " if ok else "FAIL ") + name + (" " + detail if detail else ""))
+    if not ok: fails.append(name)
+
+idx = (root/'index.html').read_text()
+must = ['647-628-4019','$30','$40','$60','$80','$65','Milton','Mississauga','Oakville',
+        'Burlington','Georgetown','Acton','Brampton','Etobicoke','Hamilton','women',
+        'cash or e-Transfer after your session']
+check('paired-surface facts', all(m in idx for m in must), str([m for m in must if m not in idx]))
+check('no banned claims', not any(w in idx for w in ['RMT','physiotherapist','$45']))
+for f in ['index.html','book.html','faq.html','heavenly.html','contact.html','waitlist.html','feedback.html']:
+    check('exists '+f, (root/f).exists())
+    if f not in ('heavenly.html','contact.html','waitlist.html','feedback.html'):
+        check('payment wording '+f, 'cash or e-Transfer after your session' in (root/f).read_text())
+
+# internal links resolve to files in repo
+links = set()
+for p in root.glob('*.html'):
+    links |= set(re.findall(r'href="([a-z0-9\-]+\.html)"', p.read_text()))
+missing = [l for l in sorted(links) if not (root/l).exists()]
+check('internal links', not missing, str(missing))
+
+# eBay listings present on product pages + live (network fail-soft: warn only)
+listings = {'product-shower-caddy.html':'198864780626','product-resistance-bands.html':'198864781031',
+            'product-trunk-organizer.html':'198865488586'}
+for f, item in listings.items():
+    check('listing id '+f, item in (root/f).read_text())
+    try:
+        req = urllib.request.Request(f'https://www.ebay.ca/itm/{item}', headers={'User-Agent':'Mozilla/5.0'})
+        code = urllib.request.urlopen(req, timeout=15).status
+        check('ebay live '+item, code == 200, str(code))
+    except Exception as e:
+        print('WARN ebay live', item, type(e).__name__, e)  # bot-block != dead listing
+
+# prayer API snapshot (Milton ISNA Hanafi) printed to Actions log
+try:
+    url = 'https://api.aladhan.com/v1/timingsByCity?city=Milton&country=Canada&method=2&school=1'
+    data = json.load(urllib.request.urlopen(url, timeout=15))['data']['timings']
+    five = {k: data[k] for k in ['Fajr','Dhuhr','Asr','Maghrib','Isha']}
+    check('prayer api', all(five.values()), json.dumps(five))
+except Exception as e:
+    print('WARN prayer api', type(e).__name__, e)
+
+print('RESULT', 'FAIL '+str(fails) if fails else 'PASS all deterministic checks')
+sys.exit(1 if fails else 0)
