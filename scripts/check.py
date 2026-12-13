@@ -29,8 +29,10 @@ check('internal links', not missing, str(missing))
 # eBay listings present on product pages + live (network fail-soft: warn only)
 listings = {'product-shower-caddy.html':'198864780626','product-resistance-bands.html':'198864781031',
             'product-trunk-organizer.html':'198865488586'}
+prices={'product-shower-caddy.html':'C$48.99','product-resistance-bands.html':'C$57.52','product-trunk-organizer.html':'C$41.99'}
 for f, item in listings.items():
     check('listing id '+f, item in (root/f).read_text())
+    check('price '+f, prices[f] in (root/f).read_text(), prices[f])
     try:
         req = urllib.request.Request(f'https://www.ebay.ca/itm/{item}', headers={'User-Agent':'Mozilla/5.0'})
         code = urllib.request.urlopen(req, timeout=15).status
@@ -44,6 +46,8 @@ try:
     data = json.load(urllib.request.urlopen(url, timeout=15))['data']['timings']
     five = {k: data[k] for k in ['Fajr','Dhuhr','Asr','Maghrib','Isha']}
     check('prayer api', all(five.values()), json.dumps(five))
+    (root/'prayer.json').write_text(json.dumps({'city':'Milton','method':'ISNA','asr':'Hanafi','timings':five},indent=1))
+    print('prayer.json snapshot written')
 except Exception as e:
     print('WARN prayer api', type(e).__name__, e)
 

@@ -1,0 +1,12 @@
+{
+ "city": "Milton",
+ "method": "ISNA",
+ "asr": "Hanafi",
+ "timings": {
+  "Fajr": "06:18",
+  "Dhuhr": "12:14",
+  "Asr": "15:01",
+  "Maghrib": "16:43",
+  "Isha": "18:10"
+ }
+}
