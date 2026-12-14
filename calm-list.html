@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join The Calm List — Massage Milton</title>
+<style>body{font-family:system-ui;margin:0;background:#fbf7ee;color:#12352a}main{max-width:640px;margin:auto;padding:32px 20px}input,select{width:100%;padding:12px;margin:8px 0 16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}button{background:#0b4f3a;color:#fff;padding:14px 24px;border:0;border-radius:999px;font-weight:700;width:100%}.note{font-size:.92rem;line-height:1.5}.consent{display:flex;gap:10px;align-items:flex-start}.consent input{width:auto;margin-top:4px}</style></head>
+<body><main><h1>Join The Calm List</h1>
+<p>First dibs on openings, seasonal offers and a monthly wellness tip.</p>
+<form id="f">
+<label>First name<input name="name" autocomplete="given-name"></label>
+<label>Your city<select name="city"><option value="">Choose…</option><option>Milton</option><option>Mississauga</option><option>Oakville</option><option>Burlington</option><option>Georgetown / Acton</option><option>Brampton / Etobicoke</option><option>Other</option></select></label>
+<label>Email address *<input name="email" type="email" autocomplete="email" required></label>
+<label>I'm most interested in<select name="interest"><option>Last-minute openings</option><option>Monthly wellness tips</option><option>Seasonal offers &amp; packages</option><option>All of the above</option></select></label>
+<label class="consent"><input type="checkbox" name="consent" required><span>Yes, email me The Calm List (openings, offers &amp; monthly wellness tips). I can unsubscribe anytime by replying “unsubscribe”.</span></label>
+<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+<button id="btn" type="submit">Join The Calm List →</button>
+<p class="note">Privacy promise: women-only list, never sold or shared, one email a month, unsubscribe anytime by replying “unsubscribe”.</p>
+<p id="s" role="status"></p></form>
+<p><a href="index.html">← Massage Milton</a> · <a href="book.html">📅 Book with Adan</a></p>
+<script>
+const KEYS=["d34ad667-a6fd-4af4-b523-9f7e90d54785","94236500-2c7e-40b6-83b9-d0aeb9f2df15"];
+document.getElementById('f').addEventListener('submit',async e=>{
+e.preventDefault();const s=document.getElementById('s'),btn=document.getElementById('btn');
+const d=Object.fromEntries(new FormData(e.target));
+const consentDate=new Date().toISOString();
+const payload={from_name:'Massage Milton Calm List',subject:'Join The Calm List'+(d.name?' — '+d.name:''),
+name:d.name||'',email:d.email,replyto:d.email,city:d.city||'',interest:d.interest||'',
+consent:'express — checkbox ticked on signup form',consent_date:consentDate,
+source:'website calm-list.html',botcheck:!!d.botcheck,
+message:['CALM LIST SIGNUP','Name: '+(d.name||'-'),'Email: '+d.email,'City: '+(d.city||'-'),
+'Interested in: '+(d.interest||'-'),'Consent: express, checkbox ticked','Consent date: '+consentDate,
+'Source: website calm-list.html','Dedupe key: '+d.email.trim().toLowerCase()].join('\n')};
+btn.disabled=true;s.textContent='Sending…';
+try{
+ const results=await Promise.all(KEYS.map(k=>fetch('https://api.web3forms.com/submit',{method:'POST',
+ headers:{'Content-Type':'application/json',Accept:'application/json'},
+ body:JSON.stringify({...payload,access_key:k})}).then(r=>r.json()).catch(()=>({success:false}))));
+ if(!results.some(j=>j.success))throw new Error('send failed');
+ s.textContent='You are on The Calm List — welcome! One email a month, unsubscribe anytime.';
+ e.target.reset();
+}catch(_){btn.disabled=false;s.textContent='Signup did not go through — please call/text 647-628-4019.';}
+});
+</script></main></body></html>
