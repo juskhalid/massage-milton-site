@@ -13,7 +13,9 @@ must = ['647-628-4019','$30','$40','$60','$80','$65','Milton','Mississauga','Oak
         'Burlington','Georgetown','Acton','Brampton','Etobicoke','Hamilton','women',
         'cash or e-Transfer after your session']
 check('paired-surface facts', all(m in idx for m in must), str([m for m in must if m not in idx]))
-check('no banned claims', not any(w in idx for w in ['RMT','physiotherapist','$45']))
+# RMT/physiotherapy only inside explicit negated disclaimer is approved wording
+scrubbed=idx.replace('not registered physiotherapy or RMT treatment','').replace('does not provide registered physiotherapy or RMT treatment','')
+check('no banned claims', not any(w in scrubbed for w in ['RMT','physiotherapist','$45']))
 for f in ['index.html','book.html','faq.html','heavenly.html','contact.html','waitlist.html','feedback.html']:
     check('exists '+f, (root/f).exists())
     if f not in ('heavenly.html','contact.html','waitlist.html','feedback.html'):
