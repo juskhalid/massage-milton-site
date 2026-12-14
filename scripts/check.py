@@ -53,5 +53,13 @@ try:
 except Exception as e:
     print('WARN prayer api', type(e).__name__, e)
 
+# SEO guard (2026-12-14): canonical+description every page; no false free-shipping
+for pth in sorted(root.glob('*.html')):
+    t=pth.read_text()
+    check('canonical '+pth.name, 'rel="canonical"' in t)
+    check('meta description '+pth.name, 'name="description"' in t)
+    if pth.name in ('heavenly.html','product-shower-caddy.html','product-trunk-organizer.html'):
+        check('no false free-shipping '+pth.name, not re.search(r'free (US )?shipping|free delivery', t, re.I))
+
 print('RESULT', 'FAIL '+str(fails) if fails else 'PASS all deterministic checks')
 sys.exit(1 if fails else 0)
