@@ -45,10 +45,12 @@ for f, item in listings.items():
 # prayer API snapshot (Milton ISNA Hanafi) printed to Actions log
 try:
     url = 'https://api.aladhan.com/v1/timingsByCity?city=Milton&country=Canada&method=2&school=1'
-    data = json.load(urllib.request.urlopen(url, timeout=15))['data']['timings']
+    resp = json.load(urllib.request.urlopen(url, timeout=15))['data']
+    data = resp['timings']
     five = {k: data[k] for k in ['Fajr','Dhuhr','Asr','Maghrib','Isha']}
     check('prayer api', all(five.values()), json.dumps(five))
-    (root/'prayer.json').write_text(json.dumps({'city':'Milton','method':'ISNA','asr':'Hanafi','timings':five},indent=1))
+    dd, mm, yyyy = resp['date']['gregorian']['date'].split('-')
+    (root/'prayer.json').write_text(json.dumps({'date':f'{yyyy}-{mm}-{dd}','city':'Milton','method':'ISNA','asr':'Hanafi','timings':five},indent=2)+'\n')
     print('prayer.json snapshot written')
 except Exception as e:
     print('WARN prayer api', type(e).__name__, e)
