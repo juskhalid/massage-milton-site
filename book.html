@@ -45,7 +45,7 @@
         --cream-200: #ede2cc;
         --ink: #1e2a26;
         --ink-soft: #44544e;
-        --muted: #6d7a72;
+        --muted: #5f6d64;
         --white: #ffffff;
         --card: #fffdf8;
         --shadow-soft: 0 10px 30px rgba(6, 56, 43, 0.08);
@@ -377,7 +377,7 @@
         .js .reveal { opacity: 1; transform: none; transition: none; }
       }
     </style>
-  <link rel="canonical" href="https://juskhalid.github.io/massage-milton-site/book.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Book a Session — Adan&#x27;s Massage"><meta name="twitter:description" content="Book an in-home relaxation massage for women in Milton, Mississauga, Oakville &amp; Burlington. Send your details and Adan replies personally to confirm your time."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Book in-home relaxation massage for women \u2014 Massage Milton", "provider": {"@type": "LocalBusiness", "name": "Massage Milton", "telephone": "+1-647-628-4019", "url": "https://juskhalid.github.io/massage-milton-site/"}, "areaServed": ["Milton", "Mississauga", "Oakville", "Burlington", "Georgetown", "Acton", "Brampton", "Etobicoke", "Hamilton"], "url": "https://juskhalid.github.io/massage-milton-site/book.html"}</script></head>
+  <link rel="canonical" href="https://juskhalid.github.io/massage-milton-site/book.html"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Book a Session — Adan&#x27;s Massage"><meta name="twitter:description" content="Book an in-home relaxation massage for women in Milton, Mississauga, Oakville &amp; Burlington. Send your details and Adan replies personally to confirm your time."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Book in-home relaxation massage for women — Massage Milton", "provider": {"@type": "LocalBusiness", "name": "Massage Milton", "telephone": "+1-647-628-4019", "url": "https://juskhalid.github.io/massage-milton-site/"}, "areaServed": ["Milton", "Mississauga", "Oakville", "Burlington", "Georgetown", "Acton", "Brampton", "Etobicoke", "Hamilton"], "url": "https://juskhalid.github.io/massage-milton-site/book.html"}</script></head>
   <body>
     <main class="wrap">
       <header class="page-head reveal">
@@ -495,7 +495,7 @@
           <div class="foot-brand">Adan's Massage</div>
           <p>
             In-home relaxation &amp; wellness massage for women in Milton, Mississauga,
-            Oakville and Burlington. Sessions are relaxation massage only — Adan is trained in physiotherapy abroad, Ontario registration in progress, and does not provide registered physiotherapy or RMT treatment in Ontario.
+            Oakville, Burlington, Georgetown, Acton, Brampton, Etobicoke and Hamilton. Sessions are relaxation massage only — Adan is trained in physiotherapy abroad, Ontario registration in progress, and does not provide registered physiotherapy or RMT treatment in Ontario.
           </p>
           <nav class="foot-links" aria-label="More ways to reach Adan">
             <a href="index.html" target="_blank" rel="noopener">Visit our website</a>
@@ -594,7 +594,12 @@
 
         // Earliest bookable date is today.
         var today = new Date();
-        var iso = today.toISOString().split("T")[0];
+        var iso =
+          today.getFullYear() +
+          "-" +
+          String(today.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(today.getDate()).padStart(2, "0");
         dateInput.min = iso;
 
         // Pre-fill the Session field from the service the client
@@ -879,7 +884,7 @@
           if (town === "Other") {
             town = val("f-town-other");
             if (!town) town = "__missing_area__";
-            else town = town + " (outside the standard Milton / Mississauga / Oakville / Burlington location)";
+            else town = town + " (outside the standard service areas)";
           }
           var email = val("f-email");
           var address = val("f-address");
@@ -896,6 +901,20 @@
 
           if (missing.length) {
             err.textContent = "Almost there — please add " + missing.join(", ") + ".";
+            err.classList.add("show");
+            ready.classList.remove("show");
+            err.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          if (date < iso) {
+            err.textContent = "That date has already passed — please pick today or a day ahead.";
+            err.classList.add("show");
+            ready.classList.remove("show");
+            err.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          if (phone.replace(/\D/g, "").length < 10) {
+            err.textContent = "That mobile number looks too short — please check it so Adan can confirm your time.";
             err.classList.add("show");
             ready.classList.remove("show");
             err.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -948,7 +967,7 @@
               readyIntro.textContent = "Since you haven't picked a session yet, send Adan a quick message below and she'll help you choose — she replies personally to every request.";
             } else {
               readyTitle.textContent = "Your request is ready";
-              readyIntro.textContent = "Request sent — Adan replies personally to confirm your time. You can also send it by WhatsApp or email — she'll reply personally to confirm your time. If you added your email, she can send your confirmation and receipt there too. You can also copy the request instead.";
+              readyIntro.textContent = "Sending your request to Adan now… You can also send it by WhatsApp or email below — she replies personally to confirm your time.";
             }
             ready.classList.add("show");
             ready.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -959,8 +978,8 @@
           // in both inboxes via Web3Forms, then show the original panel.
           (function(){
             var payload={subject:"Massage booking request — "+name,from_name:"Massage Milton booking page",name:name,phone:phone,service:service,date:date,time:time,town:town,email:email,address:address,notes:notes,message:message};
-            ["d34ad667-a6fd-4af4-b523-9f7e90d54785","94236500-2c7e-40b6-83b9-d0aeb9f2df15"].forEach(function(k){var p=Object.assign({},payload,{access_key:k});
-              fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(p)}).catch(function(){});});
+            Promise.all(["d34ad667-a6fd-4af4-b523-9f7e90d54785","94236500-2c7e-40b6-83b9-d0aeb9f2df15"].map(function(k){var p=Object.assign({},payload,{access_key:k});
+              return fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(p)}).then(function(r){return r.json();}).catch(function(){return {success:false};});})).then(function(results){ if (serviceValue === "not-sure") return; readyIntro.textContent = results.some(function(j){return j && j.success;}) ? "Request sent — Adan replies personally to confirm your time. You can also send it by WhatsApp or email below. If you added your email, she can send your confirmation and receipt there too." : "We could not send that automatically — please tap WhatsApp or email below so Adan receives your request. She replies personally to confirm your time."; });
           })();
           showPanel(serviceValue === "not-sure" ? "advise" : "ready");
         });
