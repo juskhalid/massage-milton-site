@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "city": "Milton",
   "method": "ISNA",
   "asr": "Hanafi",
   "timings": {
     "Fajr": "06:22",
     "Dhuhr": "12:17",
-    "Asr": "15:03",
-    "Maghrib": "16:45",
+    "Asr": "15:04",
+    "Maghrib": "16:46",
     "Isha": "18:12"
   }
 }
